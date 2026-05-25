@@ -50,10 +50,8 @@ def numguess():
     print("\033[1;32m")
     fig = Figlet(font="chunky")
     print(fig.renderText("Guess the Number!!"))
-    time.sleep(2)
     fig = Figlet(font="digital")
     print(fig.renderText("BY ROHAN SHIRKHEDKAR"))
-    time.sleep(1)
 
     print("\033[1;33m")
     print("+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -")
@@ -62,6 +60,5 @@ def numguess():
     print("| Your score will be calculated as the range of numbers by the    |")
     print("| amount of tries it took you to get the answer                   |")
     print("÷ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ×")
-    time.sleep(1)
     print("\n")
     game()

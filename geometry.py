@@ -119,10 +119,8 @@ def geometry():
     print("\033[1;31m")
     fig = Figlet(font="larry3d")
     print(fig.renderText("Geometry Galore"))
-    time.sleep(2)
     fig = Figlet(font="digital")
     print(fig.renderText("BY ROHAN SHIRKHEDKAR"))
-    time.sleep(1)
 
     print("\033[1;35m")
     print("+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -")
@@ -130,6 +128,5 @@ def geometry():
     print("| Find the perimeter/area in randomly generated squares as fast as you can                              |")
     print("| You will be given a mark out of 12 as well as a grade at the end (This wont go on the leaderboard)    |")
     print("÷ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ×")
-    time.sleep(1)
     print("\n")
     game()

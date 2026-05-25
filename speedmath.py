@@ -127,10 +127,8 @@ def speedmath():
     print("\033[1;36m")
     fig = Figlet(font="speed")
     print(fig.renderText("Speed Math"))
-    time.sleep(2)
     fig = Figlet(font="digital")
     print(fig.renderText("BY ROHAN SHIRKHEDKAR"))
-    time.sleep(1)
 
     print("\033[1;35m")
     print("+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -")
@@ -139,6 +137,5 @@ def speedmath():
     print("| You will be given a mark out of 12 as well as a grade at the end (This wont go on the leaderboard)    |")
     print("| If you want to restart type 'e' as your answer an type 'no' to exiting                                |")
     print("÷ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ×")
-    time.sleep(1)
     print("\n")
     game()
