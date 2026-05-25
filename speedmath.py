@@ -1,4 +1,4 @@
-import db, re, math, time, random, music, functions
+import db, re, math, time, random, functions
 from decimal import *
 from pyfiglet import Figlet
 from time import perf_counter as count
@@ -14,7 +14,7 @@ def lb(name, score):
 
 def question(i):
     # Change Colour
-    print("\033[1;32;40m")
+    print("\033[1;32m")
 
     # Get difficulty
     conf = db.get_conf()
@@ -79,14 +79,14 @@ def question(i):
         print("Correct\n")
         mark += 1
     else:
-        print("\033[1;31;40m")
+        print("\033[1;31m")
         print("Incorrect, answer was:", str(ans) + ". Try again: ")
         mark -= 1
         question(i)
 
 
 def game():
-    print("\033[1;33;40m")
+    print("\033[1;33m")
     name = functions.get_name()
 
     global mark
@@ -104,7 +104,7 @@ def game():
     end_time = count()
 
     # Change Colour
-    print("\033[1;31;40m")
+    print("\033[1;31m")
 
     # Determine Score
     score = round(end_time - start_time, 2)
@@ -112,22 +112,11 @@ def game():
     # Determine and give mark
     functions.mark(score, mark)
 
-    # Change to ending music
-    music.game_state = 2
-
     mark = 0
 
     # Send to leaderboard
-    if db.get_conf()["ONLINE"] is True and db.get_conf()["DECIMALS"] is False:
-        print("Showing you your leaderboard status now...")
-        lb(name, score)
-
-    while True:
-        if music.done:
-            break
-
-    if not db.get_conf()["MUSIC"]:
-        time.sleep(5)
+    print("Showing you your leaderboard status now...")
+    lb(name, score)
 
     print("\n"*10)
 
@@ -135,7 +124,7 @@ def game():
 def speedmath():
     # Start Sequence
     functions.clear()
-    print("\033[1;36;40m")
+    print("\033[1;36m")
     fig = Figlet(font="speed")
     print(fig.renderText("Speed Math"))
     time.sleep(2)
@@ -143,7 +132,7 @@ def speedmath():
     print(fig.renderText("BY ROHAN SHIRKHEDKAR"))
     time.sleep(1)
 
-    print("\033[1;35;40m")
+    print("\033[1;35m")
     print("+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -")
     print("| Welcome to the math problem game                                                                      |")
     print("| Solve 12 questions correctly as fast as you can to get to the top of the leaderboard!!                |")

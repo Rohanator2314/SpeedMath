@@ -1,121 +1,96 @@
-# By Rohan Shirkhedkar
+import sqlite3
 import time
-import mysql.connector as mysql
+import os
 
-global connection
-global conf
-global name
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "leaderboard.db")
+
+LEADERBOARD_TABLES = {
+    1: "SpeedMathLeaderboard",
+    2: "AlgebraLeaderboard",
+    3: "GeometryLeaderboard",
+    4: "GuessLeaderboard",
+}
+
+_conf = None
 
 
 def get_conf():
-    global conf
+    global _conf
+    if _conf is not None:
+        return _conf
     try:
-        return conf
-    except:
-        try:
-            file = open("config.txt", "r")
-            conf = eval(file.read())
-            return conf
-        except:
-            print("Error Getting Config Data")
+        file = open("config.txt", "r")
+        _conf = eval(file.read())
+        return _conf
+    except Exception:
+        print("Error Getting Config Data")
+        return {}
 
 
-def db_connect():
-    # Print text on initiate
-    # print("Connecting to database, credentials are: \n")
-
-    # get config data
-    config = get_conf()
-
-    try:
-        # print("\033[1;30;40m")
-        # print("HOST:", conf["HOST"])
-        # print("DATABASE:", conf["DATABASE"])
-        # print("USER:", conf["USER"])
-        # print("PASSWORD:", conf["PASSWORD"] + "\n"*2)
-
-        # connect to MySQL server
-        db_connection = mysql.connect(host=config["HOST"], database=config["DATABASE"], user=config["USER"], password=config["PASSWORD"])
-        # print("\033[0;37;40m")
-        # print("Connected to:", db_connection.get_server_info())
-        global connection
-        connection = db_connection
-        return db_connection
-    except:
-        print("\nConnection Error, if no internet is availible, turn online mode off")
-        time.sleep(10)
-        quit()
-
-
-def give_connect():
-    global connection
-    return connection
+def _get_connection():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA journal_mode=WAL")
+    return conn
 
 
 def add_db(leaderboard_data, leaderboard_type):
-    try:
-        add_db_entry(leaderboard_data, leaderboard_type)
-    except:
-        print("Lost connection, getting it back...")
-        db_connect()
-        add_db_entry(leaderboard_data, leaderboard_type)
+    """Add a score to the local leaderboard and print the current standings.
 
+    leaderboard_data: (name, score) tuple
+    leaderboard_type: int (1=SpeedMath, 2=Algebra, 3=Geometry, 4=Guess)
+    """
+    table = LEADERBOARD_TABLES.get(leaderboard_type)
+    if table is None:
+        print("Unknown leaderboard type")
+        return
 
-def add_db_entry(leaderboard_data, leaderboard_type):
-    # Get cursor
-    global connection, name
-    cnx = connection
-    cursor = cnx.cursor()
+    name, score = leaderboard_data
+    conf = get_conf()
+    dif = conf.get("DIFFICULTY", 2)
 
-    # leaderboard_data = (name, score)
+    table_name = f"{table}{dif}"
 
-    print("\033[0;37;40m")
+    conn = _get_connection()
+    cursor = conn.cursor()
 
-    # Required Variables
-    dif = get_conf()["DIFFICULTY"]
-    leaderboard = {
-        1: "",
-        2: "Algebra",
-        3: "Geometry",
-        4: "Guess",
-    }
+    cursor.execute(
+        f"CREATE TABLE IF NOT EXISTS [{table_name}] (Player TEXT, Score REAL)"
+    )
 
-    ltype = leaderboard[leaderboard_type]
-    make_leaderboard = ("CREATE TABLE IF NOT EXISTS {type}Leaderboard{num} (Player text, Score float)")
-    add_leaderboard = ("INSERT INTO {type}Leaderboard{num} "
-                       "(Player, Score)"
-                       "VALUES (%s, %s)")
-    leaderboard_print = ("SELECT Player,Score FROM `{type}Leaderboard{num}` ORDER BY Score")
-    deletus = ("DELETE FROM {type}Leaderboard{num} WHERE Player=%s AND Score>%s")
-
+    # For number guess (type 4), higher score is better; for others, lower time is better
     if leaderboard_type == 4:
-        deletus = ("DELETE FROM {type}Leaderboard{num} WHERE Player=%s AND Score<%s")
-        leaderboard_print = ("SELECT Player,Score FROM `{type}Leaderboard{num}` ORDER BY Score DESC")
-        dif = ""
+        cursor.execute(
+            f"DELETE FROM [{table_name}] WHERE Player=? AND Score<?",
+            (name, score),
+        )
+        order = "DESC"
+    else:
+        cursor.execute(
+            f"DELETE FROM [{table_name}] WHERE Player=? AND Score>?",
+            (name, score),
+        )
+        order = "ASC"
 
-    # Make table if it doesnt exist
-    cursor.execute(make_leaderboard.format(num=dif, type=ltype))
-    time.sleep(0.5)
+    cursor.execute(
+        f"INSERT INTO [{table_name}] (Player, Score) VALUES (?, ?)",
+        (name, score),
+    )
+    conn.commit()
 
-    # Delete worse times
-    cursor.execute(deletus.format(num=dif, type=ltype), leaderboard_data)
+    print(f"\nCurrent leaderboard for {table_name}:\n")
+    cursor.execute(f"SELECT Player, Score FROM [{table_name}] ORDER BY Score {order}")
+    results = cursor.fetchall()
 
-    # Insert new leaderboard time
-    cursor.execute(add_leaderboard.format(num=dif, type=ltype), leaderboard_data)
+    print("Placing | Name | Score")
+    for i, (player, sc) in enumerate(results, 1):
+        print(f"{i}. {player} - {sc}")
 
-    # Make sure data is committed to the database
-    cnx.commit()
+    conn.close()
 
-    # Print Current Results
-    print("Current leaderboard data for leaderboard " + str(dif) + "... \n")
 
-    cursor.execute(leaderboard_print.format(num=dif, type=ltype))
-    time.sleep(0.5)
-    result = cursor.fetchall()
-    c = 1
-    print("Placing | Name | Time")
-    for item in result:
-        print(str(c) + ". ", end="")
-        print(item)
-        c += 1
-        time.sleep(0.1)
+def db_connect():
+    pass
+
+
+def give_connect():
+    return None

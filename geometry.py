@@ -1,6 +1,5 @@
-import db, time, random, music, functions
+import db, time, random, functions
 from pyfiglet import Figlet
-from turtle import *
 from time import perf_counter as count
 
 mark = 0
@@ -15,11 +14,12 @@ def lb(name, score):
 def questions(i, turtle, text):
     global mark
 
-    print("\033[1;32;40m")
+    print("\033[1;32m")
     # Variables
     len = db.get_conf()["DIFFICULTY"] * 6
-    xlen = random.randint(1, len) * 25
-    ylen = random.randint(1, len) * 25
+    scale = 25
+    xlen = random.randint(1, len) * scale
+    ylen = random.randint(1, len) * scale
     measure_type = random.randint(1, 2)
     measure = {
         1: "area",
@@ -45,50 +45,49 @@ def questions(i, turtle, text):
             turtle.right(90)
 
     # Write side lengths
-    style = ("monospace", 10, "bold")
-    text.showturtle()
-    text.penup()
-    text.goto(0, ((ylen / -2) - 20))
-    text.pendown()
-    text.write(str(int(xlen/25)), font=style, align="center")
-    text.penup()
-    text.goto((xlen / 2) + 20, -10)
-    text.pendown()
-    text.write(str(int(ylen/25)), font=style, align="center")
+    style = ("monospace", 22, "bold")
     text.hideturtle()
+    text.penup()
+    text.goto(0, ((ylen / -2) - 30))
+    text.write(str(int(xlen/scale)), font=style, align="center")
+    text.goto((xlen / 2) + 30, -10)
+    text.write(str(int(ylen/scale)), font=style, align="center")
 
-    question = ("What do you think the " + measure[measure_type] + " is?")
-    guess = screen.numinput("Answer", question, 16, minval=1, maxval=144)
+    question = ("What do you think the " + measure[measure_type] + " is?\n= ")
+    guess = float(input(question))
     turtle.reset()
     text.reset()
     turtle.color("magenta")
     text.color("aqua")
 
     if measure_type == 1:
-        ans = (xlen / 25) * (ylen / 25)
+        ans = (xlen / scale) * (ylen / scale)
     else:
-        ans = (xlen / 25 * 2) + (ylen / 25 * 2)
+        ans = (xlen / scale * 2) + (ylen / scale * 2)
     if guess == ans:
         print("Correct!!")
         mark += 1
     else:
-        print("\033[1;31;40m")
+        print("\033[1;31m")
         mark -= 1
         print("Incorrect, answer was:", str(ans) + ". Try again: ")
         questions(i, turtle, text)
 
 
 def game():
-    print("\033[1;34;40m")
+    from turtle import Turtle, Screen
 
-    # Get Name
+    print("\033[1;34m")
+
     name = functions.get_name()
 
-    # Start question sequence
+    screen = Screen()
+    screen.setup(width=800, height=600)
+    screen.bgcolor("black")
+
     turtle = Turtle()
     turtle.color("magenta")
-    screen = turtle.getscreen()
-    screen.bgcolor("black")
+    turtle.pensize(3)
 
     text = Turtle()
     text.color("aqua")
@@ -107,20 +106,9 @@ def game():
     functions.mark(score, mark)
     mark = 0
 
-    # Change to ending music
-    music.game_state = 2
-
     # Send to leaderboard
-    if db.get_conf()["ONLINE"] is True and db.get_conf()["DECIMALS"] is False:
-        print("Showing you your leaderboard status now...")
-        lb(name, score)
-
-    while True:
-        if music.done:
-            break
-
-    if not db.get_conf()["MUSIC"]:
-        time.sleep(5)
+    print("Showing you your leaderboard status now...")
+    lb(name, score)
 
     print("\n" * 10)
 
@@ -128,7 +116,7 @@ def game():
 def geometry():
     # Start Sequence
     functions.clear()
-    print("\033[1;31;40m")
+    print("\033[1;31m")
     fig = Figlet(font="larry3d")
     print(fig.renderText("Geometry Galore"))
     time.sleep(2)
@@ -136,7 +124,7 @@ def geometry():
     print(fig.renderText("BY ROHAN SHIRKHEDKAR"))
     time.sleep(1)
 
-    print("\033[1;35;40m")
+    print("\033[1;35m")
     print("+ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -")
     print("| Welcome to Geometry Galore!!!                                                                         |")
     print("| Find the perimeter/area in randomly generated squares as fast as you can                              |")

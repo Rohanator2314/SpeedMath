@@ -1,16 +1,9 @@
-# By Rohan Shirkhedkar
 import time, re
 from os import path
 
 config = {
-    "USER": "D8kTAjzQVZ",
-    "HOST": "remotemysql.com",
-    "DATABASE": "D8kTAjzQVZ",
-    "PASSWORD": "cfK7uHSzjh",
     "DIFFICULTY": 2,
     "DECIMALS": False,
-    "ONLINE": True,
-    "MUSIC": True,
     "SS": True,
 }
 
@@ -25,7 +18,7 @@ def write_conf():
 
 
 def setup_conf():
-    print("\033[1;35;40m")
+    print("\033[1;35m")
     print("Welcome the the config setup guide")
     print("You will be guided through the setup process" + "\n" * 3)
 
@@ -41,16 +34,8 @@ def setup_conf():
     decimals = (input("Would you like to play with decimals? [yes:no] \n") or "no")
     print("\n")
 
-    # Online
-    online = (input("Would you like to play online (Have access to the leaderboard)? [yes:no] \n") or "yes")
-    print("\n")
-
-    # Music
-    music_setting = (input("Would you like to play with music? [yes:no] \n") or "yes")
-    print("\n")
-
     # Start Sequence
-    SS_setting = (input("Would you like to play the intro sequence (with music) when you play the game? [yes:no] \n") or "yes")
+    SS_setting = (input("Would you like to play the intro sequence when you play the game? [yes:no] \n") or "yes")
     print("\n")
 
     # Enact changes
@@ -59,12 +44,6 @@ def setup_conf():
 
     if decimals[0].lower() == "y":
         config["DECIMALS"] = True
-
-    if online[0].lower() == "n":
-        config["ONLINE"] = False
-
-    if music_setting[0].lower() == "n":
-        config["MUSIC"] = False
 
     if SS_setting[0].lower() == "n":
         config["SS"] = False
@@ -76,7 +55,7 @@ def setup_conf():
 
 def check_config():
     if path.exists("config.txt") is False:
-        print("\033[1;31;40m")
+        print("\033[1;31m")
         print("No config file detected...")
         print("Redirecting to config setup now...")
         time.sleep(1)
